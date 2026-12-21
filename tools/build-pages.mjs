@@ -14,6 +14,8 @@ for (const b of BRANCHES) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(b.name)} · Mathematics in Every Dimension</title>
   <meta name="description" content="${esc(b.tagline)} Interactive ${b.dim} visualization.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body data-slug="${b.slug}">

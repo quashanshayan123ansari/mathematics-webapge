@@ -1,54 +1,154 @@
-// Builds the layout for a single branch page and mounts its visualization.
-import { BRANCHES, CATEGORIES, bySlug } from './branches.js';
+// Builds a branch page: sidebar, hero, live visualization, and long-form article.
+import { BRANCHES, CATEGORIES, bySlug, catById } from './branches.js';
 import { makeUI } from './lib.js';
+import { chrome, rich, tex, reveal, card as makeCard } from './chrome.js';
 
+const ROOT = '../../';
 const slug = document.body.dataset.slug;
 const b = bySlug[slug];
+const cat = catById[b.category];
 const i = BRANCHES.indexOf(b);
 const prev = BRANCHES[(i - 1 + BRANCHES.length) % BRANCHES.length];
 const next = BRANCHES[(i + 1) % BRANCHES.length];
-const cat = CATEGORIES.find(c => c.id === b.category);
-const dimClass = 'd' + b.dim[0];
+document.documentElement.style.setProperty('--cat', cat.color);
+document.title = `${b.name} · Mathematics in Every Dimension`;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const DIM_TEXT = { '2D': '2D · Canvas', '3D': '3D · WebGL — drag to orbit, scroll to zoom', '4D': '4D → 3D projection · WebGL' };
 
 const app = document.getElementById('app');
 app.innerHTML = `
-<header class="topbar"><div class="wrap">
-  <a class="brand" href="../../"><span class="logo"></span>Mathematics in Every Dimension</a>
-  <nav><a href="../../#all">All branches</a></nav>
-</div></header>
-<main class="wrap">
-  <div class="crumbs"><a href="../../">Home</a> / ${cat.name}</div>
-  <div class="page-head"><h1></h1><span class="badge ${dimClass}">${b.dim}</span></div>
-  <p class="tagline"></p>
-  <div class="workspace">
-    <div class="stage" id="stage"></div>
-    <aside class="panel" id="panel"><h4>Controls</h4><p class="how"></p></aside>
-  </div>
-  <div class="learn">
-    <section><h2>What is it?</h2><p class="about"></p></section>
-    <section><h2>Key ideas</h2><ul class="ideas"></ul></section>
-  </div>
-  <div class="pager">
-    <a class="prev" href="../${prev.slug}/"><small>← Previous</small>${prev.name}</a>
-    <a class="next" href="../${next.slug}/"><small>Next →</small>${next.name}</a>
-  </div>
-</main>
-<footer><div class="wrap">Drag, scroll and use the controls to explore. Built with plain JavaScript, Canvas and Three.js.</div></footer>`;
+<div class="wrap layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main>
+    <header class="page-hero">
+      <div class="crumbs"><a href="${ROOT}">Home</a><span>/</span><span class="dot"></span><a class="catlink" href="${ROOT}#cat-${cat.id}"></a></div>
+      <h1><span class="cat-grad"></span></h1>
+      <p class="tagline"></p>
+      <div class="meta" id="meta"></div>
+    </header>
+    <div class="workspace">
+      <div class="stage-wrap" id="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="toolbar">
+          <button type="button" id="snap" title="Save image"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg></button>
+          <button type="button" id="fs" title="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="dimtag"></div>
+      </div>
+      <aside class="panel" id="panel"><h4>Controls</h4><p class="how"></p></aside>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="article" id="article"></div>
+    <div class="pager">
+      <a class="prev" href="${ROOT}branches/${prev.slug}/"><small>← Previous</small></a>
+      <a class="next" href="${ROOT}branches/${next.slug}/"><small>Next →</small></a>
+    </div>
+  </main>
+</div>`;
+chrome(ROOT);
 
-document.title = `${b.name} · Mathematics in Every Dimension`;
-app.querySelector('h1').textContent = b.name;
+app.querySelector('.catlink').textContent = cat.name;
+app.querySelector('.cat-grad').textContent = b.name;
 app.querySelector('.tagline').textContent = b.tagline;
 app.querySelector('.how').textContent = b.howto;
-app.querySelector('.about').textContent = b.about;
-const ul = app.querySelector('.ideas');
-b.ideas.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+app.querySelector('.dimtag').textContent = DIM_TEXT[b.dim];
+app.querySelector('.prev').append(prev.name);
+app.querySelector('.next').append(next.name);
 
+// sidebar
+const side = document.getElementById('sidebar');
+for (const c of CATEGORIES) {
+  const h = el('h5'); h.style.setProperty('--c', c.color); h.append(el('i'), c.name); side.appendChild(h);
+  for (const x of BRANCHES.filter(x => x.category === c.id)) {
+    const a = el('a'); a.href = `${ROOT}branches/${x.slug}/`; if (x === b) a.className = 'cur';
+    a.append(el('span', '', x.name), el('small', '', x.dim)); side.appendChild(a);
+  }
+}
+{ const cur = side.querySelector('.cur'); if (cur) side.scrollTop = cur.offsetTop - side.clientHeight / 2; }
+
+// toolbar
+const wrap = document.getElementById('stage-wrap');
+document.getElementById('fs').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : wrap.requestFullscreen?.());
+document.getElementById('snap').addEventListener('click', () => {
+  const c = wrap.querySelector('canvas'); if (!c) return;
+  const a = document.createElement('a'); a.download = `${slug}.png`; a.href = c.toDataURL('image/png'); a.click();
+});
+
+// visualization
 const stage = document.getElementById('stage');
 const panel = document.getElementById('panel');
 import(`./viz/${slug}.js`)
   .then(m => m.default({ stage, panel, ui: makeUI(panel) }))
-  .catch(err => {
-    console.error(err);
-    stage.innerHTML = '<div class="error"></div>';
-    stage.firstChild.textContent = 'Could not load this visualization: ' + err.message;
-  });
+  .catch(err => { console.error(err); stage.innerHTML = ''; stage.appendChild(el('div', 'error', 'Could not load this visualization: ' + err.message)); });
+
+// article
+import(`./content/${b.category}.js`).then(m => buildArticle(m.default[slug] || {})).catch(err => console.error(err));
+
+function buildArticle(C) {
+  const meta = document.getElementById('meta');
+  const chip = (k, v) => { if (!v) return; const s = el('span'); s.append(el('b', '', k), v); meta.appendChild(s); };
+  chip('Dimension', b.dim); chip('Era', C.era); chip('Key figures', C.figures);
+
+  const art = document.getElementById('article'), tabs = document.getElementById('tabs');
+  let n = 0;
+  const section = (id, title) => {
+    const s = el('section', 'reveal'); s.id = id;
+    const h = el('h2'); h.append(el('span', 'num', String(++n).padStart(2, '0')), title); s.appendChild(h);
+    art.appendChild(s);
+    const a = el('a', '', title); a.href = '#' + id; tabs.appendChild(a);
+    return s;
+  };
+
+  if (C.overview) {
+    const s = section('overview', 'Overview');
+    const prose = el('div', 'prose'); C.overview.forEach(p => prose.appendChild(rich(el('p'), p))); s.appendChild(prose);
+    if (C.ideas) { const ul = el('ul', 'ideas'); C.ideas.forEach(t => ul.appendChild(rich(el('li'), t))); s.appendChild(ul); }
+  }
+  if (C.formulas) {
+    const s = section('formulas', 'Key formulas');
+    const g = el('div', 'formulas');
+    C.formulas.forEach(([src, title, cap]) => {
+      const f = el('div', 'formula'); f.appendChild(tex(el('div', 'tex'), src));
+      const c = el('div', 'cap'); c.appendChild(el('b', '', title + '. ')); c.appendChild(rich(el('span'), cap)); f.appendChild(c);
+      g.appendChild(f);
+    });
+    s.appendChild(g);
+  }
+  if (C.example) {
+    const s = section('example', 'Worked example');
+    const box = el('div', 'example');
+    box.appendChild(el('h3', '', C.example.title));
+    box.appendChild(rich(el('div', 'problem'), C.example.problem));
+    const ol = el('ol'); C.example.steps.forEach(t => ol.appendChild(rich(el('li'), t))); box.appendChild(ol);
+    if (C.example.answer) box.appendChild(rich(el('div', 'answer'), C.example.answer));
+    s.appendChild(box);
+  }
+  if (C.history || C.timeline) {
+    const s = section('history', 'History');
+    if (C.history) s.appendChild(rich(el('p', 'history-text'), C.history));
+    if (C.timeline) {
+      const ul = el('ul', 'timeline');
+      C.timeline.forEach(([yr, who, what]) => { const li = el('li'); li.appendChild(el('div', 'yr', yr)); const ev = el('div', 'ev'); ev.appendChild(el('b', '', who)); ev.appendChild(rich(el('span'), what)); li.appendChild(ev); ul.appendChild(li); });
+      s.appendChild(ul);
+    }
+  }
+  if (C.applications) {
+    const s = section('applications', 'Where it is used');
+    const g = el('div', 'apps');
+    C.applications.forEach(([icon, title, text]) => { const a = el('div', 'app'); a.append(el('div', 'ic', icon), el('h4', '', title)); a.appendChild(rich(el('p'), text)); g.appendChild(a); });
+    s.appendChild(g);
+  }
+  const rel = (b.related || []).map(r => bySlug[r]).filter(Boolean);
+  if (rel.length) {
+    const s = section('related', 'Related branches');
+    const g = el('div', 'grid');
+    rel.forEach(r => g.appendChild(makeCard(r, ROOT)));
+    s.appendChild(g);
+  }
+  // active tab tracking
+  const links = [...tabs.querySelectorAll('a')];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  art.querySelectorAll('section').forEach(s => io.observe(s));
+  reveal(art);
+}

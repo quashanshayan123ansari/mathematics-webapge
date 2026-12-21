@@ -4,24 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mathematics in Every Dimension</title>
-  <meta name="description" content="Interactive 2D, 3D and 4D visualizations of every major branch of mathematics.">
+  <meta name="description" content="Interactive 2D, 3D and 4D visualizations of every major branch of mathematics, with formulas, worked examples, history and applications.">
+  <meta name="theme-color" content="#05060b">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <header class="topbar"><div class="wrap">
-    <a class="brand" href="./"><span class="logo"></span>Mathematics in Every Dimension</a>
-    <nav><a href="#all">All branches</a></nav>
-  </div></header>
-  <section class="hero">
-    <canvas id="hero"></canvas>
+  <section class="hero" id="map">
+    <div id="constellation"></div>
+    <div class="hero-labels" id="labels"></div>
     <div class="wrap">
-      <h1>Every branch of mathematics, <span>seen in 2D, 3D and 4D.</span></h1>
-      <p>Pick a branch and play with it. Each page has a live, interactive picture of its core idea, with a short explanation of what you are looking at.</p>
+      <div class="hero-copy">
+        <span class="eyebrow"><b></b><span id="count"></span> interactive branches</span>
+        <h1>The whole of mathematics, <span class="grad">in every dimension.</span></h1>
+        <p class="lead">Explore each branch through a live 2D, 3D or 4D visualization you can drag and tweak, with key formulas, a worked example, history and real-world uses on every page.</p>
+        <div class="cta">
+          <a class="btn-primary" href="#branches">Explore the branches →</a>
+          <a class="btn-ghost" href="branches/higher-dimensions/">See the 4th dimension</a>
+        </div>
+      </div>
     </div>
+    <div class="hero-hint">The map of mathematics · drag to rotate · click a star</div>
   </section>
-  <main class="wrap" id="all">
+
+  <main class="wrap">
+    <div class="stats" id="stats"></div>
+
+    <div class="section-title reveal"><div><h2>Four ways of seeing</h2><p>Every idea is shown in the dimension where it is clearest, from flat diagrams to shadows of four-dimensional shapes.</p></div></div>
+    <div class="dims" id="dims"></div>
+
+    <div class="section-title reveal" id="branches"><div><h2>All branches</h2><p>Grouped the way mathematicians usually divide the subject. Filter by dimension or area, or press <span class="kbd">/</span> to search.</p></div></div>
     <div class="filters">
-      <input id="search" type="search" placeholder="Search branches…" aria-label="Search branches">
+      <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Filter branches…" aria-label="Filter branches"></div>
       <button class="chip on" data-dim="all">All</button>
       <button class="chip" data-dim="2D">2D</button>
       <button class="chip" data-dim="3D">3D</button>
@@ -29,7 +44,6 @@
     </div>
     <div id="cats"></div>
   </main>
-  <footer><div class="wrap">Built with plain JavaScript, Canvas and Three.js. Open source on GitHub.</div></footer>
   <script type="module" src="assets/home.js"></script>
 </body>
 </html>

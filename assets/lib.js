@@ -201,12 +201,13 @@ export function makeUI(panel) {
       const val = d.querySelector('.val');
       const input = d.querySelector('input');
       Object.assign(input, { min, max, step, value });
-      const update = () => { const v = parseFloat(input.value); val.textContent = fmt(v); onChange && onChange(v); };
+      const fill = () => input.style.setProperty('--p', ((input.value - min) / (max - min) * 100) + '%');
+      const update = () => { const v = parseFloat(input.value); val.textContent = fmt(v); fill(); onChange && onChange(v); };
       input.addEventListener('input', update);
-      val.textContent = fmt(value);
+      val.textContent = fmt(value); fill();
       return {
         get value() { return parseFloat(input.value); },
-        set(v) { input.value = v; val.textContent = fmt(parseFloat(input.value)); },
+        set(v) { input.value = v; val.textContent = fmt(parseFloat(input.value)); fill(); },
         input,
       };
     },
@@ -224,6 +225,14 @@ export function makeUI(panel) {
       s.addEventListener('change', () => onChange && onChange(s.value));
       d.append(l, s);
       return { get value() { return s.value; }, el: s };
+    },
+    text(label, value, onChange) {
+      const d = wrap();
+      const l = document.createElement('div'); l.textContent = label;
+      const t = document.createElement('input'); t.type = 'text'; t.value = value; t.spellcheck = false;
+      t.addEventListener('input', () => onChange && onChange(t.value));
+      d.append(l, t);
+      return { get value() { return t.value; }, set(v) { t.value = v; }, el: t };
     },
     checkbox(label, value, onChange) {
       const d = wrap('ctl check');
