@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathematics in Every Dimension</title>
+  <meta name="description" content="Interactive 2D, 3D and 4D visualizations of every major branch of mathematics.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar"><div class="wrap">
+    <a class="brand" href="./"><span class="logo"></span>Mathematics in Every Dimension</a>
+    <nav><a href="#all">All branches</a></nav>
+  </div></header>
+  <section class="hero">
+    <canvas id="hero"></canvas>
+    <div class="wrap">
+      <h1>Every branch of mathematics, <span>seen in 2D, 3D and 4D.</span></h1>
+      <p>Pick a branch and play with it. Each page has a live, interactive picture of its core idea, with a short explanation of what you are looking at.</p>
+    </div>
+  </section>
+  <main class="wrap" id="all">
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search branches…" aria-label="Search branches">
+      <button class="chip on" data-dim="all">All</button>
+      <button class="chip" data-dim="2D">2D</button>
+      <button class="chip" data-dim="3D">3D</button>
+      <button class="chip" data-dim="4D">4D</button>
+    </div>
+    <div id="cats"></div>
+  </main>
+  <footer><div class="wrap">Built with plain JavaScript, Canvas and Three.js. Open source on GitHub.</div></footer>
+  <script type="module" src="assets/home.js"></script>
+</body>
+</html>
