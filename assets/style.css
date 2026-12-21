@@ -160,7 +160,7 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.01em; }
    BRANCH PAGE
    =================================================================== */
 .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; }
-@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+@media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } .sidebar { display: none; } }
 .sidebar { position: sticky; top: 62px; align-self: start; height: calc(100vh - 62px); overflow: auto; padding: 26px 6px 40px 0; scrollbar-width: thin; scrollbar-color: #222a40 transparent; }
 .sidebar h5 { font-family: var(--font); margin: 18px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; gap: 8px; align-items: center; }
 .sidebar h5 i { width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--c); }
@@ -181,7 +181,7 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.01em; }
 .meta span b { color: var(--muted); font-weight: 500; margin-right: 6px; }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; }
-@media (max-width: 1250px) { .workspace { grid-template-columns: 1fr; } }
+@media (max-width: 1250px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 .stage-wrap { position: relative; border-radius: var(--radius); padding: 1px; background: linear-gradient(140deg, color-mix(in srgb, var(--cat) 55%, transparent), var(--line) 35%, var(--line) 70%, color-mix(in srgb, var(--cat) 30%, transparent)); box-shadow: 0 40px 100px -40px color-mix(in srgb, var(--cat) 45%, transparent); }
 .stage { position: relative; background: #05070d; border-radius: calc(var(--radius) - 1px); overflow: hidden; height: min(72vh, 660px); min-height: 400px; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -262,6 +262,37 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.01em; }
 .app .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--cat) 16%, transparent); color: var(--cat); margin-bottom: 12px; font-size: 18px; }
 .app h4 { margin: 0 0 6px; font-size: 16px; font-family: var(--font); font-weight: 600; }
 .app p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+/* theorems & results */
+.subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+.subtabs button { font: inherit; font-size: 13.5px; color: var(--muted); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.subtabs button:hover { color: var(--text); border-color: var(--line-2); }
+.subtabs button.on { color: #fff; border-color: color-mix(in srgb, var(--cat) 60%, transparent); background: color-mix(in srgb, var(--cat) 18%, transparent); }
+.kind { margin: 0 0 34px; }
+.kind[hidden] { display: none; }
+.kind h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 21px; }
+.kind h3 small { font-family: var(--mono); font-size: 12px; color: var(--cat); border: 1px solid color-mix(in srgb, var(--cat) 45%, transparent); border-radius: 999px; padding: 1px 9px; }
+.kind-blurb { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.stmts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+.stmt { --k: var(--cat); background: var(--glass); border: 1px solid var(--line); border-left: 3px solid var(--k); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 16px 18px; }
+.stmt.axioms { --k: #ffb86b; } .stmt.postulates { --k: #ff7ab6; } .stmt.definitions { --k: #5ed3a0; }
+.stmt.lemmas { --k: #c792ff; } .stmt.propositions { --k: #6bd6ff; } .stmt.theorems { --k: #7aa2ff; }
+.stmt header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.stmt .badge { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--k); border: 1px solid color-mix(in srgb, var(--k) 50%, transparent); border-radius: 6px; padding: 2px 7px; }
+.stmt h4 { margin: 0; font-size: 16px; font-family: var(--font); font-weight: 600; color: var(--text); }
+.stmt p { margin: 0; font-size: 14.5px; color: var(--text-2); line-height: 1.6; overflow-x: auto; overflow-y: hidden; }
+
+/* notable mathematicians */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 14px; }
+.person { background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; transition: border-color .25s; }
+.person:hover { border-color: color-mix(in srgb, var(--cat) 50%, transparent); }
+.person .top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.person .avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--cat); background: color-mix(in srgb, var(--cat) 15%, transparent); border: 1px solid color-mix(in srgb, var(--cat) 40%, transparent); }
+.person h4 { margin: 0; font-size: 16px; font-family: var(--font); font-weight: 600; }
+.person .yrs { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.person p { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.55; }
+.stmt, .person { min-width: 0; }
+.page-hero h1 { overflow-wrap: anywhere; }
 
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 46px 0 0; }
 .pager a { background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; color: var(--text); font-family: var(--display); font-size: 19px; transition: border-color .2s; }

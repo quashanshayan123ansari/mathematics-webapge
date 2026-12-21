@@ -83,9 +83,21 @@ import(`./viz/${slug}.js`)
   .catch(err => { console.error(err); stage.innerHTML = ''; stage.appendChild(el('div', 'error', 'Could not load this visualization: ' + err.message)); });
 
 // article
-import(`./content/${b.category}.js`).then(m => buildArticle(m.default[slug] || {})).catch(err => console.error(err));
+Promise.all([
+  import(`./content/${b.category}.js`).then(m => m.default[slug] || {}),
+  import(`./content/extra/${b.category}.js`).then(m => m.default[slug] || {}).catch(err => { console.error(err); return {}; }),
+]).then(([C, X]) => buildArticle(C, X)).catch(err => console.error(err));
 
-function buildArticle(C) {
+const KINDS = [
+  ['axioms', 'Axioms', 'Axiom', 'Statements accepted without proof as the starting point.'],
+  ['postulates', 'Postulates', 'Postulate', 'Basic assumptions, principles and conjectures taken as given.'],
+  ['definitions', 'Definitions', 'Definition', 'The precise meaning of the key terms.'],
+  ['lemmas', 'Lemmas', 'Lemma', 'Helper results used to prove bigger theorems.'],
+  ['propositions', 'Propositions', 'Proposition', 'Useful proven statements of moderate importance.'],
+  ['theorems', 'Theorems', 'Theorem', 'The landmark proven results of the field.'],
+];
+
+function buildArticle(C, X = {}) {
   const meta = document.getElementById('meta');
   const chip = (k, v) => { if (!v) return; const s = el('span'); s.append(el('b', '', k), v); meta.appendChild(s); };
   chip('Dimension', b.dim); chip('Era', C.era); chip('Key figures', C.figures);
@@ -115,6 +127,33 @@ function buildArticle(C) {
     });
     s.appendChild(g);
   }
+  const kinds = KINDS.filter(([k]) => X[k]?.length);
+  if (kinds.length) {
+    const s = section('results', 'Theorems & results');
+    const bar = el('div', 'subtabs');
+    const all = el('button', 'on', 'All'); all.type = 'button'; bar.appendChild(all);
+    s.appendChild(bar);
+    const groups = [];
+    for (const [k, title, single, blurb] of kinds) {
+      const g = el('div', 'kind'); g.id = 'results-' + k; g.dataset.kind = k;
+      const h = el('h3'); h.append(title, el('small', '', String(X[k].length))); g.appendChild(h);
+      g.appendChild(el('p', 'kind-blurb', blurb));
+      const list = el('div', 'stmts');
+      X[k].forEach(([name, text]) => {
+        const st = el('article', 'stmt ' + k);
+        const head = el('header'); head.append(el('span', 'badge', single), rich(el('h4'), name)); st.appendChild(head);
+        st.appendChild(rich(el('p'), text));
+        list.appendChild(st);
+      });
+      g.appendChild(list); s.appendChild(g); groups.push(g);
+      const btn = el('button', '', title); btn.type = 'button'; btn.dataset.kind = k; bar.appendChild(btn);
+    }
+    bar.addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+      groups.forEach(g => { g.hidden = btn.dataset.kind ? g.dataset.kind !== btn.dataset.kind : false; });
+    });
+  }
   if (C.example) {
     const s = section('example', 'Worked example');
     const box = el('div', 'example');
@@ -132,6 +171,20 @@ function buildArticle(C) {
       C.timeline.forEach(([yr, who, what]) => { const li = el('li'); li.appendChild(el('div', 'yr', yr)); const ev = el('div', 'ev'); ev.appendChild(el('b', '', who)); ev.appendChild(rich(el('span'), what)); li.appendChild(ev); ul.appendChild(li); });
       s.appendChild(ul);
     }
+  }
+  if (X.people?.length) {
+    const s = section('people', 'Notable mathematicians');
+    const g = el('div', 'people');
+    X.people.forEach(([name, years, text]) => {
+      const p = el('div', 'person');
+      const initials = name.replace(/[^\p{L}\s-]/gu, '').split(/[\s-]+/).filter(w => /^\p{Lu}/u.test(w)).map(w => w[0]);
+      const av = el('div', 'avatar', (initials.length > 1 ? initials[0] + initials[initials.length - 1] : (initials[0] || name[0])));
+      const who = el('div', 'who'); who.append(el('h4', '', name), el('div', 'yrs', years));
+      const top = el('div', 'top'); top.append(av, who); p.appendChild(top);
+      p.appendChild(rich(el('p'), text));
+      g.appendChild(p);
+    });
+    s.appendChild(g);
   }
   if (C.applications) {
     const s = section('applications', 'Where it is used');

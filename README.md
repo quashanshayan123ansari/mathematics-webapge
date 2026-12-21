@@ -6,7 +6,7 @@ An interactive website with a page for each major branch of mathematics, each bu
 
 ## Branches (42)
 
-Each branch page has a live visualization plus an overview, key ideas, key formulas, a worked example, a history timeline, real-world applications and related branches.
+Each branch page has a live visualization plus an overview, key ideas, key formulas, a **Theorems & results** section (with subsections for axioms, postulates, definitions, lemmas, propositions and theorems), a worked example, a history timeline, **notable mathematicians** and their contributions, real-world applications and related branches.
 
 | Area | Branches |
 | --- | --- |
@@ -26,6 +26,7 @@ Plain HTML, CSS and JavaScript modules with no build step. 2D scenes use the Can
 index.html                 home page: 3D map of mathematics, search, filters
 assets/branches.js         categories and the list of branches
 assets/content/<cat>.js    article text, formulas, examples and history per category
+assets/content/extra/<cat>.js  notable mathematicians, axioms, postulates, definitions, lemmas, propositions, theorems
 assets/chrome.js           top bar, command palette (Ctrl/Cmd+K), footer, TeX helpers
 assets/thumbs/<slug>.jpg   preview images for the cards
 assets/branch-page.js      shared layout for every branch page
