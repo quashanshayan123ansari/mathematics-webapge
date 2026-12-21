@@ -86,7 +86,8 @@ import(`./viz/${slug}.js`)
 Promise.all([
   import(`./content/${b.category}.js`).then(m => m.default[slug] || {}),
   import(`./content/extra/${b.category}.js`).then(m => m.default[slug] || {}).catch(err => { console.error(err); return {}; }),
-]).then(([C, X]) => buildArticle(C, X)).catch(err => console.error(err));
+  import(`./content/apps/${b.category}.js`).then(m => m.default[slug] || {}).catch(err => { console.error(err); return {}; }),
+]).then(([C, X, A]) => buildArticle(C, X, A)).catch(err => console.error(err));
 
 const KINDS = [
   ['axioms', 'Axioms', 'Axiom', 'Statements accepted without proof as the starting point.'],
@@ -97,7 +98,7 @@ const KINDS = [
   ['theorems', 'Theorems', 'Theorem', 'The landmark proven results of the field.'],
 ];
 
-function buildArticle(C, X = {}) {
+function buildArticle(C, X = {}, A = {}) {
   const meta = document.getElementById('meta');
   const chip = (k, v) => { if (!v) return; const s = el('span'); s.append(el('b', '', k), v); meta.appendChild(s); };
   chip('Dimension', b.dim); chip('Era', C.era); chip('Key figures', C.figures);
@@ -186,11 +187,38 @@ function buildArticle(C, X = {}) {
     });
     s.appendChild(g);
   }
-  if (C.applications) {
-    const s = section('applications', 'Where it is used');
-    const g = el('div', 'apps');
-    C.applications.forEach(([icon, title, text]) => { const a = el('div', 'app'); a.append(el('div', 'ic', icon), el('h4', '', title)); a.appendChild(rich(el('p'), text)); g.appendChild(a); });
-    s.appendChild(g);
+  const apps = A.applications || C.applications;
+  if (A.scope || apps) {
+    const s = section('applications', 'Applications & scope');
+    if (A.scope?.length) {
+      const g = el('div', 'kind');
+      g.append(el('h3', '', 'Scope of the field'), el('p', 'kind-blurb', 'The main areas and questions this branch covers.'));
+      const list = el('div', 'scope');
+      A.scope.forEach(([title, text], i) => {
+        const it = el('div', 'scope-item');
+        it.append(el('span', 'n', String(i + 1).padStart(2, '0')));
+        const body = el('div'); body.append(el('h4', '', title), rich(el('p'), text)); it.appendChild(body);
+        list.appendChild(it);
+      });
+      g.appendChild(list); s.appendChild(g);
+    }
+    if (apps?.length) {
+      const g = el('div', 'kind');
+      if (A.scope?.length) g.append(el('h3', '', 'Real-world applications'), el('p', 'kind-blurb', 'Where this mathematics is used today, with a concrete example of each.'));
+      const grid = el('div', 'apps');
+      apps.forEach(([icon, title, text, example]) => {
+        const a = el('div', 'app'); a.append(el('div', 'ic', icon), el('h4', '', title)); a.appendChild(rich(el('p'), text));
+        if (example) { const ex = el('p', 'ex'); ex.append(el('b', '', 'Example: ')); ex.appendChild(rich(el('span'), example)); a.appendChild(ex); }
+        grid.appendChild(a);
+      });
+      g.appendChild(grid); s.appendChild(g);
+    }
+    if (A.careers?.length) {
+      const g = el('div', 'kind');
+      g.append(el('h3', '', 'Who uses it'), el('p', 'kind-blurb', 'Fields and careers where this branch is part of the daily toolkit.'));
+      const ul = el('ul', 'ideas careers'); A.careers.forEach(t => ul.appendChild(el('li', '', t))); g.appendChild(ul);
+      s.appendChild(g);
+    }
   }
   const rel = (b.related || []).map(r => bySlug[r]).filter(Boolean);
   if (rel.length) {
